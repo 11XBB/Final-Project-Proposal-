@@ -65,3 +65,40 @@ TODO:
 ## In a paragraph or more, outline your next steps. What new skills will you need to acquire? What topics will you need to research? If working with one of two classmates, who will do what?
 
 TODO: The first thing I will be doing is learning the basics of Godot and how to create a 3D game. As I am still a beginner in coding, I will begin by learning how to design my game environment, create a player and code movement. My game will be similar to Subway Surfers however instead of running through a train station I want the player to run through the Temple University campus whilst being chased by a security guard. I will need to know how to code my character to switch lanes, jump over obstacles, slide under obstacles and eventually ride bikes to escape the security guard. I will also need to research how to create obstacles, collision detection and code the security guard to chase the player. I will also need to know how to use 3D models, animations and scoring systems. I will create my game by adding features one at a time to begin with basic movement and then more complex features. Overall my goal is to have a game where the player can run around an environment inspired by the Temple campus, dodge obstacles and escape the security guard. If I have enough time I would also like to add bikes, sound effects and extra detail to make the game feel more like Subway Surfers.
+
+#Pt 3:
+
+#### Your name
+
+Xavier Bryan-Boothe 
+
+#### Your section leader's name
+
+Xavier Bryan-Boothe
+
+#### Project title
+
+Street Runner 
+
+***
+
+Short answers for the below questions suffice. If you want to alter your plan for your project (and obtain approval for the same), be sure to email your section leader directly!
+
+#### What have you done for your project so far?
+
+1. creating the game window
+2. creating my Player
+3. Movement 
+
+#### What have you not done for your project yet?
+
+1. collision
+2. collecting coins
+3. increasing the speed
+4. score system
+5. end/ Game Over screen 
+
+#### What problems, if any, have you encountered?
+
+so far I've encountered a couple challenges especially when it came to
+implementing the jumping and sliding mechanics for my player. And as of right now i'm working on making sure the character interacts with obstacles correctly.
