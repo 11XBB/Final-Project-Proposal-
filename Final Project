@@ -1,0 +1,221 @@
+Code : 
+extends Node2D
+
+# Player variables
+var lanes = [140, 240, 340]
+var lane = 1
+var player_y = 550
+
+var jumping = false
+var sliding = false
+var timer = 0.0
+
+# Obstacle variables
+var obstacle_lane = 0
+var obstacle_y = 0.0
+var obstacle_type = 0
+
+# Coin variables
+var coin_lane = 2
+var coin_y = 100.0
+var coins = 0
+
+# Game variables
+var score = 0.0
+var speed = 200.0
+var game_over = false
+
+
+func _process(delta):
+
+	# Restart the game
+	if game_over:
+		if Input.is_action_just_pressed("ui_accept"):
+			get_tree().reload_current_scene()
+		return
+
+	# Move left
+	if Input.is_action_just_pressed("ui_left"):
+		if lane > 0:
+			lane -= 1
+
+	# Move right
+	if Input.is_action_just_pressed("ui_right"):
+		if lane < 2:
+			lane += 1
+
+	# Jump
+	if Input.is_action_just_pressed("ui_accept"):
+		if timer <= 0:
+			jumping = true
+			timer = 0.7
+
+	# Slide
+	if Input.is_action_just_pressed("ui_down"):
+		if timer <= 0:
+			sliding = true
+			timer = 0.7
+
+	# Jump and slide timer
+	if timer > 0:
+		timer -= delta
+
+	if timer <= 0:
+		jumping = false
+		sliding = false
+
+	# Move obstacles and coins
+	obstacle_y += speed * delta
+	coin_y += speed * delta
+
+	# Reset obstacle
+	if obstacle_y > 680:
+		obstacle_y = -40
+		obstacle_lane = randi_range(0, 2)
+		obstacle_type = randi_range(0, 2)
+
+	# Reset coin
+	if coin_y > 640:
+		coin_y = 0
+		coin_lane = randi_range(0, 2)
+
+	## obstacle
+	if lane == obstacle_lane:
+		if abs(obstacle_y - player_y) < 35:
+
+			# Car
+			if obstacle_type == 0:
+				game_over = true
+
+			# Traffic cones
+			elif obstacle_type == 1:
+				if not jumping:
+					game_over = true
+
+			# Construction barrier
+			elif obstacle_type == 2:
+				if not sliding:
+					game_over = true
+
+	# Collect coins
+	if lane == coin_lane:
+		if abs(coin_y - player_y) < 30:
+			coins += 1
+			score += 10
+			coin_y = 0
+			coin_lane = randi_range(0, 2)
+
+	# Increase score and speed
+	score += delta * 10
+	speed += delta * 2.5
+
+	# Limit the maximum speed
+	if speed > 450:
+		speed = 450
+
+	queue_redraw()
+
+
+func _draw():
+
+	# Sidewalk
+	draw_rect(Rect2(0, 0, 480, 640), Color.LIGHT_GRAY)
+
+	# City road
+	draw_rect(Rect2(90, 0, 300, 640), Color.DIM_GRAY)
+
+	# Lane lines
+	for y in range(0, 640, 60):
+		draw_rect(Rect2(188, y, 4, 30), Color.WHITE)
+		draw_rect(Rect2(288, y, 4, 30), Color.WHITE)
+
+	# side houses 
+	for y in range(80, 640, 140):
+
+		# Left building
+		draw_rect(Rect2(0, y, 60, 100), Color.BROWN)
+
+		# Left windows
+		draw_rect(Rect2(10, y + 15, 15, 20), Color.LIGHT_BLUE)
+		draw_rect(Rect2(35, y + 15, 15, 20), Color.LIGHT_BLUE)
+
+		# Right building
+		draw_rect(Rect2(420, y, 60, 100), Color.SADDLE_BROWN)
+
+		# Right windows
+		draw_rect(Rect2(430, y + 15, 15, 20), Color.LIGHT_BLUE)
+		draw_rect(Rect2(455, y + 15, 15, 20), Color.LIGHT_BLUE)
+
+		# Trees
+		draw_circle(Vector2(75, y + 110), 10, Color.DARK_GREEN)
+		draw_circle(Vector2(405, y + 110), 10, Color.DARK_GREEN)
+
+	# Player 1 
+	var x = lanes[lane]
+
+	
+	if jumping:
+		draw_circle(Vector2(x, 485), 10, Color.TAN)
+		draw_rect(Rect2(x - 15, 495, 30, 30), Color.MAROON)
+
+	elif sliding:
+		draw_rect(Rect2(x - 25, 550, 50, 20), Color.MAROON)
+		draw_circle(Vector2(x + 20, 560), 10, Color.TAN)
+
+	else:
+		# Head
+		draw_circle(Vector2(x, 525), 10, Color.TAN)
+
+		# body
+		draw_rect(Rect2(x - 15, 535, 30, 25), Color.MAROON)
+
+		# Legs
+		draw_rect(Rect2(x - 12, 560, 10, 20), Color.NAVY_BLUE)
+		draw_rect(Rect2(x + 2, 560, 10, 20), Color.NAVY_BLUE)
+
+	# Obstacle 
+	var ox = lanes[obstacle_lane]
+	var oy = obstacle_y
+
+	# Draw car
+	if obstacle_type == 0:
+		draw_rect(Rect2(ox - 25, oy - 30, 50, 60), Color.RED)
+		draw_rect(Rect2(ox - 18, oy - 20, 36, 15), Color.LIGHT_BLUE)
+		draw_rect(Rect2(ox - 18, oy + 10, 36, 10), Color.LIGHT_BLUE)
+
+	# Draw traffic cone
+	elif obstacle_type == 1:
+		draw_rect(Rect2(ox - 10, oy - 20, 20, 30), Color.ORANGE)
+		draw_rect(Rect2(ox - 10, oy - 10, 20, 5), Color.WHITE)
+		draw_rect(Rect2(ox - 18, oy + 10, 36, 5), Color.BLACK)
+
+	# Draw construction barrier
+	elif obstacle_type == 2:
+		draw_rect(Rect2(ox - 35, oy - 15, 70, 20), Color.ORANGE)
+		draw_rect(Rect2(ox - 20, oy - 15, 10, 20), Color.WHITE)
+		draw_rect(Rect2(ox + 10, oy - 15, 10, 20), Color.WHITE)
+
+	# Draw gold coin
+	draw_circle(Vector2(lanes[coin_lane], coin_y), 12, Color.GOLD)
+	draw_circle(Vector2(lanes[coin_lane], coin_y), 7, Color.YELLOW)
+
+	# Scoreboard
+	var font = ThemeDB.fallback_font
+
+	draw_rect(Rect2(0, 0, 480, 65), Color.BLACK)
+
+	draw_string(font, Vector2(15, 25), "STREET RUNNER ")
+	draw_string(font, Vector2(15, 50), "Broad Street")
+
+	draw_string(font, Vector2(340, 25), "Score: " + str(int(score)))
+	draw_string(font, Vector2(340, 50), "Coins: " + str(coins))
+
+	# Game over screen
+	if game_over:
+		draw_rect(Rect2(0, 0, 480, 640), Color.BLACK)
+
+		draw_string(font, Vector2(185, 200), "STREET RUNNER ")
+		draw_string(font, Vector2(185, 250), "GAME OVER")
+		draw_string(font, Vector2(185, 300), "Score: " + str(int(score)))
+		draw_string(font, Vector2(185, 330), "Coins: " + str(coins))
+		draw_string(font, Vector2(150, 380), "Press SPACE to restart")
